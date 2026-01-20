@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 HACKER PASSWORD GENERATOR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #00ff00;
+            background: rgba(0, 20, 0, 0.3);
+        }
+
+        .status-dots {
+            display: flex;
+            gap: 6px;
+            margin-right: 15px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .dot.red { background: #ff0000; }
+        .dot.yellow { background: #ffff00; }
+        .dot.green { background: #00ff00; }
+
+        .dot.active {
+            opacity: 1;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(0, 10, 0, 0.3);
+            border: 1px solid #008800;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ff00;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            background: #000;
+            color: #00ff00;
+            border: 1px solid #008800;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #001100;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #003300;
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        /* Output Section */
+        .output-section {
+            background: rgba(0, 10, 0, 0.3);
+            border: 1px solid #008800;
+            padding: 20px;
+        }
+
+        .output-label {
+            color: #00ff00;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .password-display {
+            background: #000;
+            border: 1px solid #008800;
+            padding: 15px;
+            font-size: 18px;
+            letter-spacing: 1px;
+            word-break: break-all;
+            margin-bottom: 15px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .password-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            flex: 1;
+            padding: 10px;
+        }
+
+        .refresh-btn {
+            flex: 1;
+            padding: 10px;
+            background: #000;
+            color: #ffff00;
+            border: 1px solid #ffff00;
+        }
+
+        .refresh-btn:hover {
+            background: #333300;
+            box-shadow: 0 0 8px #ffff00;
+        }
+
+        /* Password Strength */
+        .strength-meter {
+            height: 6px;
+            background: #000;
+            border: 1px solid #008800;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .strength-text {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        /* Generated List */
+        .password-list {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #008800;
+            background: #000;
+        }
+
+        .password-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid #008800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .password-item:hover {
+            background: #001100;
+        }
+
+        .password-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #001100;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* Matrix Effect */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .matrix-char {
+            position: absolute;
+            color: #00ff00;
+            font-size: 12px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="status-dots">
+            <div class="dot red active" id="redDot"></div>
+            <div class="dot yellow" id="yellowDot"></div>
+            <div class="dot green" id="greenDot"></div>
+        </div>
+        <h1 class="title">🔐 HACKER PASSWORD GENERATOR</h1>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Input Section -->
+        <div class="input-section">
+            <label class="input-label">📝 DESKRIPSI PASSWORD:</label>
+            <textarea id="passwordDesc" placeholder="Contoh: Password untuk email, panjang 12 karakter dengan simbol
+Atau: PIN 6 digit untuk ATM
+Atau: Passphrase dengan 3 kata">password kuat untuk akun bank, 16 karakter</textarea>
+            <button id="generateBtn">⚡ GENERATE PASSWORD</button>
+        </div>
+
+        <!-- Output Section -->
+        <div class="output-section">
+            <label class="output-label">🔑 PASSWORD TERGENERATE:</label>
+            <div class="password-display" id="passwordDisplay">
+                PASSWORD AKAN MUNCUL DI SINI
+            </div>
+
+            <div class="password-actions">
+                <button class="copy-btn" id="copyBtn">📋 SALIN PASSWORD</button>
+                <button class="refresh-btn" id="refreshBtn">🔄 GENERATE BARU</button>
+            </div>
+
+            <!-- Strength Meter -->
+            <div class="strength-text" id="strengthText">KEKUATAN: -</div>
+            <div class="strength-meter">
+                <div class="strength-fill" id="strengthFill"></div>
+            </div>
+
+            <!-- Password List -->
+            <div class="password-list" id="passwordList">
+                <!-- Password history will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createMatrixEffect();
+            setupEventListeners();
+            setStatus('yellow');
+            loadPasswordHistory();
+        });
+
+        // Matrix Background Effect
+        function createMatrixEffect() {
+            const matrixBg = document.getElementById('matrixBg');
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+            
+            for(let i = 0; i < 50; i++) {
+                const char = document.createElement('div');
+                char.className = 'matrix-char';
+                char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                char.style.left = Math.random() * 100 + 'vw';
+                char.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                char.style.animationDelay = Math.random() * 2 + 's';
+                matrixBg.appendChild(char);
+            }
+        }
+
+        // Status Dots Management
+        function setStatus(status) {
+            const dots = ['red', 'yellow', 'green'];
+            dots.forEach(dot => {
+                const element = document.getElementById(dot + 'Dot');
+                element.classList.toggle('active', dot === status);
+            });
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            document.getElementById('generateBtn').addEventListener('click', generatePassword);
+            document.getElementById('copyBtn').addEventListener('click', copyPassword);
+            document.getElementById('refreshBtn').addEventListener('click', generateNewPassword);
+            
+            // Enter key to generate
+            document.getElementById('passwordDesc').addEventListener('keypress', function(e) {
+                if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    generatePassword();
+                }
+            });
+        }
+
+        // Generate Password based on Description
+        function generatePassword() {
+            const desc = document.getElementById('passwordDesc').value.toLowerCase().trim();
+            if(!desc) {
+                showNotification('Masukkan deskripsi password terlebih dahulu!');
+                setStatus('red');
+                return;
+            }
+
+            setStatus('yellow');
+            
+            // Extract requirements from description
+            const requirements = {
+                length: extractLength(desc),
+                hasUpper: /[A-Z]/.test(desc) || /besar|kapital/.test(desc),
+                hasLower: /[a-z]/.test(desc) || /kecil/.test(desc),
+                hasNumbers: /\d/.test(desc) || /angka|digit|nomor/.test(desc),
+                hasSymbols: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(desc) || /simbol|karakter khusus/.test(desc),
+                isPin: /pin|atm|4 digit|6 digit/.test(desc),
+                isPassphrase: /passphrase|frasa|kata/.test(desc)
+            };
+
+            // Generate password based on requirements
+            let password;
+            if(requirements.isPin) {
+                password = generatePin(requirements.length || 6);
+            } else if(requirements.isPassphrase) {
+                password = generatePassphrase();
+            } else {
+                password = generateComplexPassword(requirements);
+            }
+
+            // Display password
+            displayPassword(password);
+            
+            // Update strength
+            updateStrength(password);
+            
+            // Add to history
+            addToHistory(password, desc);
+            
+            // Set status based on password strength
+            const strength = calculateStrength(password);
+            setStatus(strength > 70 ? 'green' : strength > 40 ? 'yellow' : 'red');
+            
+            showNotification('Password berhasil digenerate!');
+        }
+
+        // Generate new password (refresh)
+        function generateNewPassword() {
+            const desc = document.getElementById('passwordDesc').value;
+            if(!desc) {
+                showNotification('Deskripsi masih kosong!');
+                return;
+            }
+            generatePassword();
+        }
+
+        // Extract length from description
+        function extractLength(desc) {
+            const match = desc.match(/\b(\d{1,2})\b.*?(karakter|digit|panjang)/);
+            if(match) return parseInt(match[1]);
+            
+            // Default lengths based on description
+            if(desc.includes('pendek') || desc.includes('singkat')) return 8;
+            if(desc.includes('sedang')) return 12;
+            if(desc.includes('panjang') || desc.includes('kuat')) return 16;
+            
+            return 12; // Default
+        }
+
+        // Generate PIN
+        function generatePin(length = 6) {
+            let pin = '';
+            for(let i = 0; i < length; i++) {
+                pin += Math.floor(Math.random() * 10);
+            }
+            return pin;
+        }
+
+        // Generate Passphrase
+        function generatePassphrase() {
+            const words = [
+                'kripto', 'jaringan', 'firewall', 'enkripsi', 'server',
+                'keamanan', 'password', 'protokol', 'bitcoin', 'blockchain',
+                'hacker', 'program', 'sistem', 'database', 'terminal',
+                'algorithm', 'encrypt', 'decrypt', 'security', 'network'
+            ];
+            
+            const length = Math.floor(Math.random() * 3) + 3; // 3-5 words
+            let passphrase = '';
+            
+            for(let i = 0; i < length; i++) {
+                const word = words[Math.floor(Math.random() * words.length)];
+                passphrase += (i === 0 ? word : capitalize(word));
+            }
+            
+            // Add number and symbol
+            passphrase += Math.floor(Math.random() * 90 + 10);
+            passphrase += ['!', '@', '#', '$', '%'][Math.floor(Math.random() * 5)];
+            
+            return passphrase;
+        }
+
+        // Generate Complex Password
+        function generateComplexPassword(req) {
+            const length = req.length || 12;
+            const chars = {
+                upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                lower: 'abcdefghijklmnopqrstuvwxyz',
+                numbers: '0123456789',
+                symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+            };
+            
+            let charPool = '';
+            let password = '';
+            
+            // Add required character types
+            if(req.hasUpper) charPool += chars.upper;
+            if(req.hasLower) charPool += chars.lower;
+            if(req.hasNumbers) charPool += chars.numbers;
+            if(req.hasSymbols) charPool += chars.symbols;
+            
+            // If no specific requirements, use all
+            if(!charPool) charPool = chars.upper + chars.lower + chars.numbers + chars.symbols;
+            
+            // Generate password
+            for(let i = 0; i < length; i++) {
+                password += charPool[Math.floor(Math.random() * charPool.length)];
+            }
+            
+            // Ensure at least one of each required type
+            if(req.hasUpper && !/[A-Z]/.test(password)) {
+                password = replaceRandomChar(password, chars.upper);
+            }
+            if(req.hasLower && !/[a-z]/.test(password)) {
+                password = replaceRandomChar(password, chars.lower);
+            }
+            if(req.hasNumbers && !/\d/.test(password)) {
+                password = replaceRandomChar(password, chars.numbers);
+            }
+            if(req.hasSymbols && !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+                password = replaceRandomChar(password, chars.symbols);
+            }
+            
+            return password;
+        }
+
+        // Helper: Replace random character
+        function replaceRandomChar(str, newChar) {
+            const pos = Math.floor(Math.random() * str.length);
+            const char = newChar[Math.floor(Math.random() * newChar.length)];
+            return str.substring(0, pos) + char + str.substring(pos + 1);
+        }
+
+        // Helper: Capitalize first letter
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Display Password
+        function displayPassword(password) {
+            document.getElementById('passwordDisplay').textContent = password;
+        }
+
+        // Copy Password to Clipboard
+        function copyPassword() {
+            const password = document.getElementById('passwordDisplay').textContent;
+            
+            if(password === 'PASSWORD AKAN MUNCUL DI SINI' || !password) {
+                showNotification('Belum ada password yang digenerate!');
+                return;
+            }
+            
+            // Create temporary textarea
+            const textarea = document.createElement('textarea');
+            textarea.value = password;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            
+            // Select and copy
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // For mobile
+            
+            try {
+                const successful = document.execCommand('copy');
+                if(successful) {
+                    showNotification('Password disalin ke clipboard!');
+                    document.getElementById('copyBtn').textContent = '✅ DISALIN!';
+                    setTimeout(() => {
+                        document.getElementById('copyBtn').textContent = '📋 SALIN PASSWORD';
+                    }, 2000);
+                } else {
+                    showNotification('Gagal menyalin password!');
+                }
+            } catch(err) {
+                showNotification('Error: ' + err);
+            }
+            
+            // Clean up
+            document.body.removeChild(textarea);
+        }
+
+        // Calculate Password Strength
+        function calculateStrength(password) {
+            let score = 0;
+            
+            // Length
+            if(password.length >= 8) score += 20;
+            if(password.length >= 12) score += 20;
+            if(password.length >= 16) score += 20;
+            
+            // Character variety
+            if(/[a-z]/.test(password)) score += 10;
+            if(/[A-Z]/.test(password)) score += 10;
+            if(/\d/.test(password)) score += 10;
+            if(/[^a-zA-Z0-9]/.test(password)) score += 20;
+            
+            // Penalty for common patterns
+            if(/(.)\1{2,}/.test(password)) score -= 15; // Repeated chars
+            if(/123|abc|qwerty|password/i.test(password)) score -= 30;
+            
+            return Math.max(0, Math.min(100, score));
+        }
+
+        // Update Strength Display
+        function updateStrength(password) {
+            const strength = calculateStrength(password);
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            
+            fill.style.width = strength + '%';
+            
+            if(strength < 30) {
+                fill.style.background = '#ff0000';
+                text.textContent = 'KEKUATAN: LEMAH';
+                text.style.color = '#ff0000';
+            } else if(strength < 70) {
+                fill.style.background = '#ffff00';
+                text.textContent = 'KEKUATAN: SEDANG';
+                text.style.color = '#ffff00';
+            } else {
+                fill.style.background = '#00ff00';
+                text.textContent = 'KEKUATAN: KUAT';
+                text.style.color = '#00ff00';
+            }
+        }
+
+        // Password History
+        function addToHistory(password, desc) {
+            const history = JSON.parse(localStorage.getItem('passwordHistory') || '[]');
+            const item = {
+                password: password,
+                desc: desc.substring(0, 30) + (desc.length > 30 ? '...' : ''),
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            history.unshift(item); // Add to beginning
+            if(history.length > 10) history.pop(); // Keep only 10 items
+            
+            localStorage.setItem('passwordHistory', JSON.stringify(history));
+            displayHistory(history);
+        }
+
+        function loadPasswordHistory() {
+            const history = JSON.parse(localStorage.getItem('passwordHistory') || '[]');
+            displayHistory(history);
+        }
+
+        function displayHistory(history) {
+            const list = document.getElementById('passwordList');
+            list.innerHTML = '';
+            
+            if(history.length === 0) {
+                list.innerHTML = '<div class="password-item" style="text-align:center;color:#008800;">Belum ada riwayat password</div>';
+                return;
+            }
+            
+            history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'password-item';
+                div.innerHTML = `
+                    <div style="font-weight:bold;margin-bottom:2px;">${item.password}</div>
+                    <div style="font-size:11px;color:#008800;">
+                        ${item.desc} • ${item.time}
+                    </div>
+                `;
+                div.addEventListener('click', () => {
+                    document.getElementById('passwordDisplay').textContent = item.password;
+                    updateStrength(item.password);
+                    setStatus(calculateStrength(item.password) > 70 ? 'green' : 'yellow');
+                    showNotification('Password dipilih dari riwayat');
+                });
+                list.appendChild(div);
+            });
+        }
+
+        // Show Notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            document.getElementById('matrixBg').innerHTML = '';
+            createMatrixEffect();
+        });
+    </script>
+</body>
+</html>
